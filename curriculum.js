@@ -83,9 +83,18 @@ function topicShelf() {
     }).join('')}</div>`;
 }
 
+const searchExamples = [
+  ['Python 基础', ['变量', '列表', '字典', '循环', '函数']],
+  ['SQL Server 查询', ['SELECT', 'JOIN', '分组', '窗口函数', '事务']],
+  ['数据处理与项目', ['CSV', 'pandas', 'JSON', 'API', 'Django']]
+];
+
 function knowledgeHome() {
-  return `<h1>按知识点查找</h1><p class="intro">遇到不熟悉的概念？输入关键词，直接定位到对应讲解。</p>
-    <div class="topic-search"><label for="topic-query">搜索课程与专题</label><input id="topic-query" type="search" placeholder="例如：列表、函数、JOIN"></div>
+  return `<h1>按知识点查找</h1><p class="intro">输入想学的知识点，或点选下面的词，查看对应的课程和练习。</p>
+    <div class="topic-search"><label for="topic-query">搜索课程与专题</label><input id="topic-query" type="search" placeholder="例如：列表、JOIN、CSV" aria-controls="topic-results"></div>
+    <section class="search-examples" aria-label="示例搜索">${searchExamples.map(([label, terms]) =>
+      `<div><h2>${esc(label)}</h2><div class="example-terms">${terms.map(term =>
+        `<button type="button" data-topic-term="${esc(term)}" aria-pressed="false">${esc(term)}</button>`).join('')}</div></div>`).join('')}</section>
     <div id="topic-results" aria-live="polite"></div>`;
 }
 function coveragePage() {
@@ -93,7 +102,7 @@ function coveragePage() {
     <span class="label">${esc(item.label)} · ${esc(item.status)}</span><h2>${esc(item.title)}</h2>
     <p>${esc(item.summary)}</p><div class="index-links">${item.links.map(link =>
       `<a href="${esc(link.href)}">${esc(link.label)}</a>`).join('')}</div></section>`).join('');
-  return `<h1>按教材查找</h1><p class="intro">按《Python 编程：从入门到实践》第 3 版查找 20 章和 5 个附录。每张卡片说明本站已经讲到哪里，点题目就能读。</p><div class="grid textbook-grid">${cards}</div>`;
+  return `<h1>按教材章节查找</h1><p class="intro">Python 教材学习路线按埃里克·马瑟斯《Python 编程：从入门到实践》（第 3 版）的章节顺序编写。正在跟书学，可以从第 1–20 章中选择读到的那一章，或查阅附录 A–E。</p><div class="grid textbook-grid">${cards}</div>`;
 }
 function readingCode(code, label) {
   return `<div class="codehead"><span>${esc(label)}</span></div>
@@ -191,10 +200,23 @@ function pythonProjectsPage() {
 
 function bindKnowledge() {
  const query = document.getElementById('topic-query');
- if (query) query.oninput = () => {
-   document.getElementById('topic-results').innerHTML = topicMatches(query.value);
-
- };
+ if (query) {
+   const examples = document.querySelectorAll('[data-topic-term]');
+   const results = document.getElementById('topic-results');
+   const update = () => {
+     results.innerHTML = topicMatches(query.value);
+     const selected = query.value.trim().toLowerCase();
+     examples.forEach(button => button.setAttribute('aria-pressed', String(button.dataset.topicTerm.toLowerCase() === selected)));
+   };
+   query.oninput = update;
+   examples.forEach(button => {
+     button.onclick = () => {
+       query.value = button.dataset.topicTerm;
+       update();
+       results.scrollIntoView({block: 'nearest'});
+     };
+   });
+ }
  bindReadingQuestions();
  bindPlayerFrame();
  bindBulletDemo();
