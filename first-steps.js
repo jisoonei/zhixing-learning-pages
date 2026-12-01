@@ -71,7 +71,7 @@ function startingPanel() {
     <div class="actions">${title ? `<a class="primary" href="#${esc(last)}">继续学习 · ${esc(title)}</a>` : ''}
       ${last !== 'chapter-39' || !title ? `<a href="#chapter-39" class="${title ? 'secondary' : 'primary'}">开始 Python 第一课</a>` : ''}
       <a href="#chapter-42" class="secondary">开始 SQL Server 第一课</a>
-      </div></section>`;
+      </div><nav class="index-links" aria-label="其他学习路径"><a href="#coverage">跟教材学 · 按教材章节查找</a><a href="#knowledge">遇到问题 · 搜索知识点</a></nav></section>`;
 }
 function starterActivity(i) {
   const lesson = starterLessons[i];
