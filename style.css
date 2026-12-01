@@ -77,3 +77,17 @@ pre.lined code{counter-reset:code-line}pre.lined .code-line{display:block;min-he
 .example-terms{display:flex;flex-wrap:wrap;gap:.45rem}
 .example-terms button{background:var(--paper);font-size:.95rem;border-radius:1.5rem;padding:.35rem .85rem}
 .example-terms button[aria-pressed="true"]{border-color:var(--green);background:var(--soft);color:var(--green)}
+
+@media screen {
+  .shell {
+    display: grid;
+    grid-template-rows: auto 1fr auto;
+    grid-template-columns: minmax(0, 1fr);
+    min-height: 100vh;
+    min-height: 100dvh;
+  }
+  .shell > main {
+    width: 100%;
+    margin-block: 0;
+  }
+}
